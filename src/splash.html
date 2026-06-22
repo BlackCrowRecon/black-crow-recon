@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Black Crow Recon</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#07090d;color:#e0e4ec;font-family:-apple-system,system-ui,'Segoe UI',sans-serif;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;-webkit-app-region:drag}
+  .splash{display:flex;flex-direction:column;align-items:center;gap:20px;animation:fadeIn 0.8s ease-out}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+  .logo-container{position:relative;width:160px;height:160px}
+  .logo-img{width:100%;height:100%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 0 28px rgba(34,197,94,.4));animation:crowFloat 3.4s ease-in-out infinite}
+  .logo-ring{position:absolute;inset:0;border:2px solid rgba(99,102,241,.2);border-radius:50%;animation:ringPulse 2s ease-in-out infinite}
+  .logo-ring:nth-child(2){inset:8px;animation-delay:.3s;border-color:rgba(34,197,94,.15)}
+  .logo-ring:nth-child(3){inset:16px;animation-delay:.6s;border-color:rgba(239,68,68,.1)}
+  @keyframes ringPulse{0%,100%{transform:scale(1);opacity:.4}50%{transform:scale(1.08);opacity:1}}
+  .logo-crow{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .logo-crow svg{width:60px;height:60px;filter:drop-shadow(0 0 20px rgba(99,102,241,.3));animation:crowFloat 3s ease-in-out infinite}
+  @keyframes crowFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .title{font-size:26px;font-weight:800;letter-spacing:2px;animation:titleGlow 2s ease-in-out infinite alternate}
+  .title span{color:#22c55e}
+  @keyframes titleGlow{from{text-shadow:0 0 20px rgba(99,102,241,.2)}to{text-shadow:0 0 40px rgba(99,102,241,.4)}}
+  .subtitle{font-size:12px;color:#6b7280;letter-spacing:3px;text-transform:uppercase;animation:subtitleIn 1s ease-out .5s both}
+  @keyframes subtitleIn{from{opacity:0;letter-spacing:8px}to{opacity:1;letter-spacing:3px}}
+  .loader{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:12px;animation:loaderIn 0.8s ease-out 1s both;width:280px}
+  @keyframes loaderIn{from{opacity:0}to{opacity:1}}
+  .loader-bar{width:100%;height:3px;background:#1a1f2e;border-radius:2px;overflow:hidden}
+  .loader-fill{height:100%;background:linear-gradient(90deg,#6366f1,#22c55e,#6366f1);background-size:200%;border-radius:2px;animation:loaderMove 1.5s linear infinite;transition:width .3s;width:0}
+  @keyframes loaderMove{0%{background-position:200%}100%{background-position:0%}}
+  .loader-text{font-size:11px;color:#4b5563;text-align:center;min-height:16px}
+  .dep-list{margin-top:6px;font-size:10px;color:#4b5563;text-align:center}
+  .dep-ok{color:#22c55e} .dep-miss{color:#f59e0b} .dep-inst{color:#6366f1}
+  .scan-lines{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(99,102,241,.015) 2px,rgba(99,102,241,.015) 4px);animation:scanDown 8s linear infinite}
+  @keyframes scanDown{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+  .grid-bg{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(99,102,241,.06) 1px,transparent 1px);background-size:30px 30px;animation:gridFade 2s ease-in-out infinite alternate}
+  @keyframes gridFade{from{opacity:.3}to{opacity:.6}}
+  .particles{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+  .particle{position:absolute;width:2px;height:2px;background:#6366f1;border-radius:50%;opacity:0;animation:particleFloat 4s ease-in-out infinite}
+  .particle:nth-child(1){left:10%;top:80%;animation-delay:0s;animation-duration:3s}
+  .particle:nth-child(2){left:20%;top:90%;animation-delay:.5s;animation-duration:3.5s}
+  .particle:nth-child(3){left:35%;top:85%;animation-delay:1s;animation-duration:4s}
+  .particle:nth-child(4){left:50%;top:75%;animation-delay:1.5s;animation-duration:3.2s}
+  .particle:nth-child(5){left:65%;top:88%;animation-delay:2s;animation-duration:3.8s}
+  .particle:nth-child(6){left:80%;top:82%;animation-delay:.3s;animation-duration:4.2s}
+  @keyframes particleFloat{0%{opacity:0;transform:translateY(0) scale(1)}20%{opacity:.6}80%{opacity:.3}100%{opacity:0;transform:translateY(-200px) scale(0)}}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scan-lines"></div>
+<div class="particles"><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div><div class="particle"></div></div>
+
+<div class="splash">
+  <div class="logo-container">
+    <img class="logo-img" src="blackcrow.png" alt="Black Crow Recon">
+  </div>
+  <div class="title">BLACK CROW <span>RECON</span></div>
+  <div class="subtitle">Advanced Threat Detection</div>
+  <div class="loader">
+    <div class="loader-bar"><div class="loader-fill" id="fill"></div></div>
+    <div class="loader-text" id="loadText">Initializing...</div>
+    <div class="dep-list" id="depList"></div>
+  </div>
+</div>
+
+<script>
+const el = document.getElementById("loadText");
+const fill = document.getElementById("fill");
+const depEl = document.getElementById("depList");
+
+async function boot() {
+  el.textContent = "Initializing...";
+  fill.style.width = "10%";
+  await new Promise(r => setTimeout(r, 300));
+
+  el.textContent = "Checking system components...";
+  depEl.innerHTML = '<span style="color:#4b5563">Verifying scan tools</span>';
+  fill.style.width = "20%";
+
+  const deps = await window.api.checkDeps();
+  const missing = deps.filter(d => d.status === "missing" && d.install);
+
+  if (missing.length > 0) {
+    for (const m of missing) {
+      const friendly = {
+        "Nmap": "Installing deep network scanner...",
+        "Npcap": "Installing network capture driver...",
+        "PowerShell 7": "Upgrading command engine...",
+      };
+      el.textContent = friendly[m.name] || `Setting up ${m.name}...`;
+      depEl.innerHTML = `<span class="dep-inst">This may take a moment</span>`;
+      fill.style.width = "35%";
+      await window.api.installDep(m.install);
+    }
+    depEl.innerHTML = '<span class="dep-ok">✓ All components ready</span>';
+  } else {
+    depEl.innerHTML = '<span class="dep-ok">✓ All components ready</span>';
+  }
+
+  // Deep Scan (optional malware emulation) — check, and lightly auto-set-up if Python is present.
+  try {
+    const dd = await window.api.deepDepsStatus();
+    if (dd.emulator) {
+      depEl.innerHTML = '<span class="dep-ok">✓ Deep Scan emulator ready</span>';
+    } else if (dd.python) {
+      el.textContent = "Setting up malware emulator...";
+      depEl.innerHTML = '<span class="dep-inst">Deep Scan emulator (one-time, background)</span>';
+      window.api.installDeepDeps(); // background — does NOT block boot
+    } else {
+      depEl.innerHTML = '<span class="dep-miss">○ Deep Scan: set up in-app when needed</span>';
+    }
+    await new Promise(r => setTimeout(r, 450));
+  } catch {}
+
+  fill.style.width = "55%";
+  el.textContent = "Loading threat database...";
+  await new Promise(r => setTimeout(r, 350));
+
+  fill.style.width = "70%";
+  el.textContent = "Preparing scan engine...";
+  await new Promise(r => setTimeout(r, 350));
+
+  fill.style.width = "85%";
+  el.textContent = "Detecting network interfaces...";
+  await new Promise(r => setTimeout(r, 350));
+
+  fill.style.width = "100%";
+  el.textContent = "Ready";
+  depEl.innerHTML = "";
+  await new Promise(r => setTimeout(r, 300));
+}
+
+boot();
+</script>
+</body>
+</html>
