@@ -1,0 +1,45 @@
+{
+  "name": "blackcrow-scan",
+  "version": "1.0.0",
+  "description": "Black Crow Recon — Spyware detection and removal",
+  "productName": "Black Crow Recon",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win",
+    "build:portable": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.blackcrow.scan",
+    "productName": "Black Crow Recon",
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      { "from": "engines", "to": "engines" }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Black Crow Recon",
+      "uninstallDisplayName": "Black Crow Recon",
+      "artifactName": "BlackCrowRecon-Setup-${version}.exe"
+    }
+  },
+  "keywords": [],
+  "author": "Black Crow",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^42.4.1",
+    "electron-builder": "^26.15.3"
+  }
+}
